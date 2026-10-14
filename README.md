@@ -4,8 +4,8 @@ How a discontinued Control4 T3 (`glassedge`, firmware 3.2.1.589103) was rooted, 
 general-purpose Android 4.4.2 tablet with a web browser. Everything here was done on a real T3. Use at your own
 risk: you can soft-brick the tablet, though it is recoverable from loader mode (see [Recovery](#recovery)).
 
-**This repo has scripts and notes only.** It contains no Control4 firmware, no SuperSU, and no device dumps.
-You supply `update.img` (from Control4) and the SuperSU zip yourself.
+**The repo itself has scripts and notes only.** The firmware, SuperSU and tools are attached to the
+[release](../../releases/latest) instead, and no device dumps are published anywhere.
 
 ## TL;DR
 
@@ -17,6 +17,13 @@ You supply `update.img` (from Control4) and the SuperSU zip yourself.
 | `system` | **Not checked.** Editing it works. This is how root is installed |
 | Root | SuperSU 2.82 SR5 installed into `/system`, started at boot by the stock `flash_recovery` service |
 | New Android version | Not possible by flashing: needs a new kernel, which Secure Boot blocks |
+
+## Downloads
+
+The [v1.0.0 release](../../releases/latest) bundles everything below that isn't source: `update.img`, the SuperSU zip,
+RKDevTool, the Rockchip driver, and a prebuilt rooted `system_ROOTED_small.img.zip` (so you can skip Cygwin and
+building: pass it to `oneclick_root.py --system-img`). `SHA256SUMS.txt` is attached. The repo itself holds only the
+scripts and notes.
 
 ## What you need
 
