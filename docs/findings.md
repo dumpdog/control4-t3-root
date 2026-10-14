@@ -31,6 +31,19 @@ It was not pursued further. `system` has no such check.
 Untested idea: read `RKNAND_LOADER_STATUS` as root to see whether the loader is actually locked. That could tell you if a
 custom kernel is possible at all.
 
+## RKDevTool v2.79 internals (reversed with REA/Ghidra)
+
+* No command-line interface. The only argv use is MFC's default `GetCommandLineW`.
+* `config.ini` key `DEFAULT_IMAGE_CONFIG=config.cfg` makes it load that download list at startup.
+* `.cfg` format: header of 29 bytes (`"CFG\0"`, u16 29, SYSTEMTIME, u8 row count, u32 29, u16 610), then 610-byte
+  records: u16 610, `WCHAR name[40]`, `WCHAR path[260]`, u32 sector address, u32 ticked. Strings are UTF-16LE; the
+  padding after the NUL is uninitialised memory, so stop decoding at the first NUL.
+* Row 0 is the loader row. If it is ticked, Run loads its path as a loader and fails with "Creating image object
+  failed". Rows 1+ are written as partitions. For a tablet already in loader mode, row 0 must be unticked.
+* Run refuses an adb-mode tablet ("Match device type failed"); `adb reboot loader` first.
+* Control IDs: Run 1006, status text 1004 ("Found One ADB/LOADER Device"), log list box 1003. Messages come back as
+  modal `#32770` boxes.
+
 ## Dead ends worth knowing
 
 * `adb exec-out` is unsupported by the 4.4 adbd ("error: closed", empty output). Use `dd` to a file and `adb pull`.

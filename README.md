@@ -31,6 +31,25 @@ You supply `update.img` (from Control4) and the SuperSU zip yourself.
   * Windows without admin: install [Cygwin](https://www.cygwin.com/) with only the `e2fsprogs` package into a user folder
     (`setup-x86_64.exe -q -R <dir> -s <mirror> -P e2fsprogs --no-admin`). MSYS2 does not ship e2fsprogs.
 
+## One-click (Windows)
+
+Steps 1 to 3 below, automated. `scripts/oneclick_root.py` builds the image, starts a **copy** of RKDevTool, reboots the
+tablet to loader mode, clicks Run for you, waits for the flash and the first boot, then presses **Grant** on the SuperSU
+prompt:
+
+```
+python scripts/oneclick_root.py --update-img update.img --supersu SR5-SuperSU-v2.82-SR5-*.zip ^
+    --rkdevtool path\to\RKDevTool_Release_v2.79 --e2fs-bin path\to\cygwin\usr\sbin
+```
+
+Needs the Rockchip driver installed and the tablet connected with adb on (or already in loader mode). It asks you to
+type `YES` before flashing (`--yes` skips that; `--dry-run` stops before clicking Run). Back up first with
+`scripts/backup_device.sh`.
+
+How it works: RKDevTool has no command line, so `scripts/rkcfg.py` writes the tool's own download-list file
+(`config.cfg`, which it loads at startup; format in [docs/findings.md](docs/findings.md)) and the script then sends the
+Run button its click (control ID 1006) and reads the tool's log box. Your RKDevTool folder is never modified.
+
 ## Step 1: build the rooted system image
 
 ```bash
@@ -66,13 +85,16 @@ The original `update.img` is never modified. Takes about a minute.
    connect USB). RKDevTool should say **Found One LOADER Device**.
 3. In RKDevTool, open the **Download Image** tab (**not** Upgrade Firmware, which only accepts a full `update.img`
    and fails with "Created image object failed").
-4. Clear the table and set **one** row only:
+4. Set the table to two rows:
 
    | Tick | Address | Name | Path |
    |---|---|---|---|
+   | **no** | `0x00000000` | `Loader` | *(empty)* |
    | yes | `0x00744000` | `system` | `system_ROOTED_small.img` |
 
-   Do not tick the `Loader` row at `0x00000000`. Addresses are sector numbers from the firmware's `parameter` file.
+   Row 0 is RKDevTool's loader row. If it is ticked, the tool tries to load that file as a loader and fails with
+   "Creating image object failed" (this is why putting `boot.img` or the system image in row 0 fails). The tablet
+   is already in loader mode, so leave row 0 unticked. Addresses are sector numbers from the firmware's `parameter` file.
 5. Click **Run**. First boot shows "Control4 is upgrading..." and ends at Control4's "add this device" screen.
    That's normal.
 
