@@ -42,7 +42,8 @@ python scripts/oneclick_root.py --update-img update.img --supersu SR5-SuperSU-v2
     --rkdevtool path\to\RKDevTool_Release_v2.79 --e2fs-bin path\to\cygwin\usr\sbin
 ```
 
-Needs the Rockchip driver installed and the tablet connected with adb on (or already in loader mode). It asks you to
+Needs the Rockchip driver installed and the tablet connected with adb on, or already in loader mode (a stock tablet
+has adb off, so use the button combo in [Getting into loader mode](#getting-into-loader-mode)). It asks you to
 type `YES` before flashing (`--yes` skips that; `--dry-run` stops before clicking Run). Back up first with
 `scripts/backup_device.sh`.
 
@@ -78,11 +79,26 @@ What it does:
 
 The original `update.img` is never modified. Takes about a minute.
 
+## Getting into loader mode
+
+A stock T3 has adb off, so you can't use `adb reboot loader`. Put it in Flash Mode by hand instead: connect the
+tablet's USB cable to the PC **while holding the button combo**, then release once RKDevTool shows
+**Found One LOADER Device**.
+
+| Model | Hold while plugging in USB |
+|---|---|
+| T3 tabletop (TT) | **Power + Volume Up** |
+| T3 wall | **Reset** (reported, not verified here) |
+
+Reported by a user; the TT combo is untested on this unit, which was already booted with adb available. If it still
+shows "No Devices Found", recheck the cable (it must carry data) and the Rockchip driver. For `oneclick_root.py`, do this
+first and start the script with the tablet already in loader mode; it then skips the adb reboot.
+
 ## Step 2: flash it
 
 1. Install the Rockchip driver (`DriverInstall.exe`, "Install Driver").
-2. Put the tablet in **loader mode** (power off, hold the recovery/update button or use `adb reboot loader`,
-   connect USB). RKDevTool should say **Found One LOADER Device**.
+2. Put the tablet in **loader mode** (see [Getting into loader mode](#getting-into-loader-mode)).
+   RKDevTool should say **Found One LOADER Device**.
 3. In RKDevTool, open the **Download Image** tab (**not** Upgrade Firmware, which only accepts a full `update.img`
    and fails with "Created image object failed").
 4. Set the table to two rows:
