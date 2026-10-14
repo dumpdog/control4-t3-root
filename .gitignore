@@ -1,0 +1,9 @@
+# Never commit firmware, dumps, or per-device data
+*.img
+*.apk
+*.zip
+*.bin
+backup*/
+data_files/
+work/
+__pycache__/
